@@ -4,6 +4,14 @@ A fast, lightweight **Chrome Extension (Manifest V3)** that works as both a **Go
 
 Built 100% client-side with zero backend servers, safe batch processing for large quizzes, answer verification, and one-click form clearing.
 
+> [!CAUTION]
+> ### ⚠️ Disclaimer: For Educational Purposes Only
+>
+> This extension was created strictly for **educational and learning purposes** to explore Chrome extension development (Manifest V3), DOM parsing, and client-side LLM API integration.
+>
+> - **No Liability:** The creator of this extension is not responsible for any consequences, account actions, or issues that may arise from using this tool.
+> - **Academic Integrity & Exams:** Schools, universities, and testing platforms have strict policies regarding academic integrity. Using this tool to automate graded exams, tests, or assessments may violate your institution's Honor Code or applicable Terms of Service. By using this open-source software, you take full responsibility for your own actions.
+
 ---
 
 ## Key Features
