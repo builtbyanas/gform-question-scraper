@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GForm Question Scraper</title>
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F4F5;
+      --border: #E4E4E7;
+      --border-strong: #D4D4D8;
+      --text: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --primary: #18181B;
+      --primary-hover: #27272A;
+      --accent: #2563EB;
+      --success: #047857;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-hover: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 380px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .status {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status.error {
+      color: var(--danger-hover);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      white-space: normal;
+    }
+
+    .status.success {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      white-space: normal;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .preview,
+    .ai-log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 11px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #27272A;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preview {
+      height: 252px;
+      margin-bottom: 10px;
+    }
+
+    .ai-log {
+      height: 120px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .preview:empty::before {
+      content: "Open a Google Form tab to preview extracted questions.";
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+
+    .ai-log:empty::before {
+      content: "Execution and verification log will appear here.";
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+
+    .preview::-webkit-scrollbar,
+    .ai-log::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .preview::-webkit-scrollbar-thumb,
+    .ai-log::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 3px;
+    }
+
+    .field {
+      margin-bottom: 9px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .field-row > .field {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-group input,
+    .input-group select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mini-btn {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background: #E4E4E7;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--primary);
+    }
+
+    .progress-wrap {
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    button.btn-primary,
+    button.btn-secondary,
+    button.btn-danger,
+    button.btn-danger-solid,
+    button.btn-success {
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:not(:disabled):hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:not(:disabled):hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-success {
+      border: 1px solid var(--success-border);
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .btn-danger {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--danger);
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .btn-danger:not(:disabled):hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-solid {
+      border: 1px solid var(--danger);
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger-solid:not(:disabled):hover {
+      background: var(--danger-hover);
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .modal-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .modal-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M3 4.5H13M3 8H10.5M3 11.5H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="title">GForm Question Scraper</div>
+    </div>
+    <div id="countBadge" class="badge">0 Qs</div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabScraper" class="tab-btn active" type="button">Export (.TXT)</button>
+    <button id="tabAi" class="tab-btn" type="button">AI Assistant</button>
+  </div>
+
+  <div id="status" class="status">Scanning active tab...</div>
+
+  <section id="panelScraper" class="panel active">
+    <pre id="preview" class="preview"></pre>
+    <div class="actions">
+      <button id="rescanBtn" class="btn-secondary" type="button">Rescan</button>
+      <button id="copyBtn" class="btn-secondary" type="button" disabled>Copy</button>
+      <button id="downloadBtn" class="btn-primary" type="button" disabled>Download .TXT</button>
+    </div>
+  </section>
+
+  <section id="panelAi" class="panel">
+    <div class="card">
+      <div class="field-row">
+        <div class="field">
+          <label for="providerSelect">Provider</label>
+          <select id="providerSelect">
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="batchSizeSelect">Batch Size</label>
+          <select id="batchSizeSelect">
+            <option value="5">5 / batch</option>
+            <option value="10" selected>10 / batch</option>
+            <option value="15">15 / batch</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">API Key</label>
+        <div class="input-group">
+          <input id="apiKeyInput" type="password" placeholder="Paste API key to load models">
+          <button id="toggleKeyBtn" class="mini-btn" type="button">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">Model</label>
+        <div class="input-group">
+          <select id="modelSelect">
+            <option value="">Enter API key to load models...</option>
+          </select>
+          <button id="refreshModelsBtn" class="mini-btn" type="button">Refresh</button>
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="skipAnsweredChk" type="checkbox" checked>
+        Skip already answered questions
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="solveBtn" class="btn-primary" type="button" disabled>Solve &amp; Auto-Tick</button>
+      <button id="reverifyBtn" class="btn-secondary" type="button" disabled>Reverify</button>
+      <button id="stopBtn" class="btn-danger" type="button" hidden>Stop</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <pre id="aiLog" class="ai-log"></pre>
+
+    <div class="footer-bar">
+      <span class="hint">Keep popup open while running</span>
+      <div class="actions">
+        <button id="fixFlaggedBtn" class="btn-success" type="button" hidden>Fix Flagged (0)</button>
+        <button id="deselectBtn" class="btn-danger" type="button" disabled>Deselect All</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div id="modalTitle" class="modal-title">Deselect all questions?</div>
+      <div class="modal-text">
+        This will clear every selected option and text answer on the active Google Form.
+      </div>
+      <div class="actions">
+        <button id="modalCancelBtn" class="btn-secondary" style="flex:1" type="button">Cancel</button>
+        <button id="modalContinueBtn" class="btn-danger-solid" style="flex:1" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
